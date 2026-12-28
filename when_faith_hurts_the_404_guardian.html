@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>When Faith Hurts: The 404 Guardian | DiverseVisualArtsStudioLLC</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Orbitron for sleek cyber-comic aesthetics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #05070b;
+      --panel-bg: rgba(13, 18, 28, 0.85);
+      --electric-blue: #38bdf8;
+      --cyber-blue: #0ea5e9;
+      --silver: #cbd5e1;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.10), transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* Metallic silver border and subtle glow */
+    .cyber-card {
+      background: var(--panel-bg);
+      border: 1px solid rgba(203, 213, 225, 0.18);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .cyber-card:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 16px 36px -12px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.6);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .nav-tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+      background: radial-gradient(circle at center, #0b1322 0%, #05070b 78%);
+    }
+
+    @keyframes powPop {
+      0% { transform: scale(0.4) rotate(-8deg); opacity: 0; }
+      35% { transform: scale(1.2) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1.0) rotate(0deg); opacity: 0; }
+    }
+
+    .pow-anim {
+      animation: powPop 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-slate-700/50 bg-[#05070b]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Mark -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('landing')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-200 via-sky-400 to-blue-700 p-[1px] shadow-lg shadow-sky-500/20">
+          <div class="w-full h-full rounded-[11px] bg-slate-950 flex items-center justify-center">
+            <!-- Inline SVG Shield & Lock Icon -->
+            <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+              <rect x="9" y="11" width="6" height="5" rx="1"/>
+              <path d="M10 11V9a2 2 0 1 1 4 0v2"/>
+            </svg>
+          </div>
+        </div>
+        <div class="leading-tight">
+          <div class="font-display font-bold text-sm sm:text-base tracking-wider text-white">404 GUARDIAN</div>
+          <div class="text-[10px] sm:text-xs text-slate-400 tracking-wide">DiverseVisualArtsStudioLLC</div>
+        </div>
+      </div>
+
+      <!-- View Switcher Tabs -->
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button id="tab-landing" onclick="switchView('landing')" class="nav-tab active px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl border border-slate-700/70 text-xs sm:text-sm font-semibold text-slate-300 transition">
+          Landing
+        </button>
+        <button id="tab-game" onclick="switchView('game')" class="nav-tab px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl border border-slate-700/70 text-xs sm:text-sm font-semibold text-slate-300 transition">
+          Play 404 Game
+        </button>
+        <button id="tab-export" onclick="switchView('export')" class="nav-tab px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl border border-slate-700/70 text-xs sm:text-sm font-semibold text-slate-300 transition">
+          Security Export
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- Toast Notification Banner (Replaces alert()) -->
+    <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl border border-sky-400/60 bg-slate-900/95 px-4 py-3 text-sm text-sky-100 shadow-2xl shadow-sky-500/20 backdrop-blur-md">
+      <div class="flex items-start gap-3">
+        <span class="mt-0.5 inline-block w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+        <p id="toastMessage">Action completed.</p>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: SEPARATE LANDING PAGE              -->
+    <!-- ========================================== -->
+    <section id="view-landing" class="space-y-10">
+      <!-- Hero Banner -->
+      <div class="cyber-card rounded-3xl p-6 sm:p-10 lg:p-12 relative overflow-hidden">
+        <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-sky-500/15 blur-3xl pointer-events-none"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 text-xs font-semibold tracking-wider uppercase">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+              Phone • Tablet • Desktop • Gamepad Ready
+            </div>
+            <h1 class="font-display text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
+              When Faith Hurts: <span class="text-transparent bg-clip-text bg-gradient-to-r from-slate-200 via-sky-300 to-sky-500">The 404 Guardian</span>
+            </h1>
+            <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+              An action-packed cyber-defense experience from <strong>DiverseVisualArtsStudioLLC</strong>. Defend the human-centered shield-and-lock core against phishing lures, 404 anomalies, and glitch threats using keyboard, touch, or your favorite console controller.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button onclick="switchView('game')" class="btn-primary text-slate-950 font-display font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl uppercase tracking-wider flex items-center gap-2">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                Play 404 Game
+              </button>
+              <button onclick="switchView('export')" class="px-5 py-3.5 rounded-2xl border border-slate-500/50 bg-slate-900/70 hover:bg-slate-800 text-slate-200 font-semibold text-sm sm:text-base transition">
+                Security &amp; Export Panel
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-4 pt-3 text-xs text-slate-400">
+              <span class="flex items-center gap-1.5">✓ Single-File Netlify-Ready Build</span>
+              <span class="flex items-center gap-1.5">✓ Zero External Telemetry</span>
+              <span class="flex items-center gap-1.5">✓ Gamepad API Supported</span>
+            </div>
+          </div>
+
+          <!-- Hero Emblem Graphic (SVG) -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+              <div class="absolute inset-0 rounded-full border border-sky-400/30 animate-spin" style="animation-duration: 24s;"></div>
+              <div class="absolute inset-4 rounded-full border border-dashed border-slate-400/30"></div>
+              <svg viewBox="0 0 200 200" class="w-52 h-52 sm:w-60 sm:h-60 drop-shadow-[0_0_24px_rgba(56,189,248,0.45)]">
+                <defs>
+                  <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f8fafc" />
+                    <stop offset="45%" stop-color="#38bdf8" />
+                    <stop offset="100%" stop-color="#0f172a" />
+                  </linearGradient>
+                </defs>
+                <path d="M100 18 L170 46 V98 C170 142 138 175 100 186 C62 175 30 142 30 98 V46 Z" fill="#0b1322" stroke="url(#shieldGrad)" stroke-width="5"/>
+                <path d="M100 32 L156 54 V96 C156 132 130 160 100 170 C70 160 44 132 44 96 V54 Z" fill="none" stroke="rgba(56,189,248,0.35)" stroke-width="2"/>
+                <rect x="74" y="92" width="52" height="42" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="4"/>
+                <path d="M84 92 V78 A16 16 0 0 1 116 78 V92" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="100" cy="110" r="5" fill="#38bdf8"/>
+                <line x1="100" y1="115" x2="100" y2="124" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Integration & Architecture Feature Cards -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-2">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Security &amp; Creative Stack</h2>
+            <p class="text-slate-400 text-sm">Built at the intersection of human-centered UI/UX design and defensive cybersecurity.</p>
+          </div>
+          <span class="text-xs text-sky-400 font-semibold uppercase tracking-wider">Conceptual Architecture</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <!-- Figma UI -->
+          <div class="cyber-card rounded-2xl p-5 space-y-3 transition">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 font-bold">
+              UI
+            </div>
+            <h3 class="font-bold text-white text-base">Figma UI / UX</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Accessible, high-contrast comic layouts designed so users actually read security prompts instead of ignoring alert fatigue.
+            </p>
+          </div>
+
+          <!-- GitHub Repo -->
+          <div class="cyber-card rounded-2xl p-5 space-y-3 transition">
+            <div class="w-10 h-10 rounded-xl bg-slate-500/15 border border-slate-300/30 flex items-center justify-center text-slate-200 font-bold">
+              GH
+            </div>
+            <h3 class="font-bold text-white text-base">GitHub Repo Ready</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Structured single-file deployment ready to push to GitHub Pages or Netlify drag-and-drop hosting in seconds.
+            </p>
+          </div>
+
+          <!-- Wireshark / CyberShark -->
+          <div class="cyber-card rounded-2xl p-5 space-y-3 transition">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 font-bold">
+              PK
+            </div>
+            <h3 class="font-bold text-white text-base">Wireshark / CyberShark</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Packet-defense game theme inspired by inspecting anomalous traffic, phishing payloads, and malformed 404 requests.
+            </p>
+          </div>
+
+          <!-- Linux / Lynis -->
+          <div class="cyber-card rounded-2xl p-5 space-y-3 transition">
+            <div class="w-10 h-10 rounded-xl bg-slate-500/15 border border-slate-300/30 flex items-center justify-center text-slate-200 font-bold">
+              LX
+            </div>
+            <h3 class="font-bold text-white text-base">Linux / Lynis Auditing</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Hardening-first mindset integrated into the local compliance report exporter with a downloadable checklist.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Netlify Deployment Note Card -->
+      <div class="cyber-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h3 class="font-display text-sm sm:text-base font-bold text-white">Ready for Netlify Hosting</h3>
+          <p class="text-slate-400 text-xs sm:text-sm">
+            Because this app is self-contained in one <code class="text-sky-300">index.html</code> file, you can save it and drag-and-drop it into <strong>app.netlify.com/drop</strong> to generate a live Netlify URL.
+          </p>
+        </div>
+        <button onclick="switchView('game')" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs sm:text-sm font-semibold transition">
+          Launch Game Demo →
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: PLAYABLE 404 ACTION GAME           -->
+    <!-- ========================================== -->
+    <section id="view-game" class="hidden space-y-4">
+      <!-- Top HUD Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="cyber-card rounded-2xl px-4 py-2.5 flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400">Score</span>
+          <span id="hudScore" class="font-display text-xl font-bold text-sky-400">0</span>
+        </div>
+        <div class="cyber-card rounded-2xl px-4 py-2.5 flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400">Level</span>
+          <span id="hudLevel" class="font-display text-xl font-bold text-white">1</span>
+        </div>
+        <div class="cyber-card rounded-2xl px-4 py-2.5 flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400">Shield HP</span>
+          <div class="flex items-center gap-2 mt-1">
+            <div class="flex-1 h-2.5 rounded-full bg-slate-800 overflow-hidden">
+              <div id="hudHpBar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 transition-all duration-150" style="width: 100%;"></div>
+            </div>
+            <span id="hudHpText" class="text-xs font-bold text-slate-200">100</span>
+          </div>
+        </div>
+        <div class="cyber-card rounded-2xl px-4 py-2.5 flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400">POW! Blast</span>
+          <div class="flex items-center gap-2 mt-1">
+            <div class="flex-1 h-2.5 rounded-full bg-slate-800 overflow-hidden">
+              <div id="hudBlastBar" class="h-full bg-gradient-to-r from-amber-400 to-yellow-200 transition-all duration-150" style="width: 100%;"></div>
+            </div>
+            <span id="hudBlastText" class="text-xs font-bold text-amber-300">READY</span>
+          </div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 cyber-card rounded-2xl px-4 py-2.5 flex flex-col justify-center">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400">Controller</span>
+          <span id="hudGamepad" class="text-xs font-semibold text-slate-300 truncate">No Gamepad Detected</span>
+        </div>
+      </div>
+
+      <!-- Canvas Container -->
+      <div class="cyber-card rounded-3xl overflow-hidden relative w-full h-[58vh] min-h-[380px] max-h-[620px]">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- POW! Overlay Burst -->
+        <div id="powOverlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div class="font-display text-5xl sm:text-7xl font-black text-amber-300 drop-shadow-[0_0_24px_rgba(251,191,36,0.9)] tracking-wider">
+            POW!
+          </div>
+        </div>
+
+        <!-- Start / Game Over Overlay -->
+        <div id="gameOverlay" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6">
+          <div class="max-w-md space-y-4">
+            <div class="font-display text-2xl sm:text-4xl font-black text-white tracking-wide">
+              404 <span class="text-sky-400">NON-HACKABLE</span> SHIELD
+            </div>
+            <p id="overlaySubtitle" class="text-slate-300 text-sm sm:text-base">
+              Protect the central lock core from incoming <strong>404 Glitches</strong>, <strong>Phish Lures</strong>, and <strong>Malware Packets</strong>.
+            </p>
+            <div class="flex flex-wrap justify-center gap-2 text-[11px] text-slate-300">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700">WASD / Arrows</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700">Mouse / Touch Drag</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700">Space = POW! Blast</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700">Gamepad Stick + A</span>
+            </div>
+            <div class="pt-2">
+              <button onclick="startGame()" class="btn-primary text-slate-950 font-display font-extrabold px-8 py-3.5 rounded-2xl uppercase tracking-wider text-sm sm:text-base">
+                Start Mission
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Control Row (Outside Canvas) -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <button onclick="startGame()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-sm transition">
+          Restart Game
+        </button>
+        <button onclick="triggerPowBlast()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-110 text-slate-950 font-display font-bold text-sm shadow-lg shadow-amber-500/20 transition">
+          POW! Shield Blast (Space)
+        </button>
+        <button onclick="togglePause()" id="btnPause" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm transition">
+          Pause
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: SECURITY & COMPLIANCE EXPORT PANEL -->
+    <!-- ========================================== -->
+    <section id="view-export" class="hidden space-y-6">
+      <div class="cyber-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-700/60 pb-5 mb-6">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Security &amp; Compliance Export Panel</h2>
+            <p class="text-slate-400 text-sm mt-1">
+              Generate a local build/hardening report file (<code class="text-sky-300">.json</code> or <code class="text-sky-300">.txt</code>) and an access badge. <strong>No data is transmitted externally.</strong>
+            </p>
+          </div>
+          <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            100% Local Generator
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Form & Hardening Checklist -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Operator / Studio Name</label>
+                <input id="repOperator" type="text" value="DiverseVisualArtsStudioLLC" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Build Version</label>
+                <input id="repVersion" type="text" value="v1.0.404-shield" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Hardening &amp; Review Checklist</label>
+              <div class="space-y-2.5 bg-slate-900/60 border border-slate-800 rounded-2xl p-4 text-sm text-slate-200">
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded" id="chkLynis" />
+                  <span><strong>Lynis Baseline:</strong> Local static review complete; zero server-side credentials embedded.</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded" id="chkWireshark" />
+                  <span><strong>Wireshark / Packet Note:</strong> Client-side gameplay runs offline after initial load.</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded" id="chkZeroTrust" />
+                  <span><strong>Zero-Trust UI:</strong> Explicit user confirmation before downloading any local report.</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button onclick="downloadReport('json')" class="btn-primary text-slate-950 font-bold text-sm px-5 py-3 rounded-xl">
+                Download JSON Report
+              </button>
+              <button onclick="downloadReport('txt')" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-sm transition">
+                Download TXT Summary
+              </button>
+              <button onclick="regenerateAccessBadge()" class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-400/40 text-sky-300 font-semibold text-sm transition">
+                New Access Code
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Access Code & Generated SVG QR-Style Visual Badge -->
+          <div class="lg:col-span-5 flex flex-col items-center justify-center bg-slate-900/70 border border-slate-700/70 rounded-2xl p-6 text-center space-y-4">
+            <div class="text-xs uppercase tracking-widest text-sky-400 font-semibold">Authorized Entry Badge</div>
+            <div id="qrBadgeContainer" class="p-3 bg-white rounded-2xl shadow-lg shadow-sky-500/20">
+              <!-- Populated dynamically by JS -->
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400 uppercase tracking-wider">Local Access Code</div>
+              <div id="accessCodeText" class="font-display text-lg font-bold text-white tracking-widest mt-0.5">404-DVAS-9X2K</div>
+            </div>
+            <button onclick="copyAccessCode()" class="text-xs text-sky-300 hover:text-sky-200 underline underline-offset-4">
+              Copy Access Code
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500">
+    © 2026 DiverseVisualArtsStudioLLC • <em>When Faith Hurts: The 404 Guardian</em> • Designed for Phone, Tablet, Desktop &amp; Gamepad.
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- APPLICATION & GAME LOGIC                   -->
+  <!-- ========================================== -->
+  <script>
+    // ---------- Toast Notification Helper (no alert/confirm) ----------
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    // ---------- View Switching ----------
+    let currentView = 'landing';
+    function switchView(viewName) {
+      currentView = viewName;
+      ['landing', 'game', 'export'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        document.getElementById(`tab-${v}`).classList.toggle('active', v === viewName);
+      });
+      if (viewName === 'game') {
+        resizeCanvas();
+        drawGame();
+      }
+    }
+
+    // ---------- Access Badge & SVG QR-Style Matrix Generator ----------
+    let currentAccessCode = '';
+
+    function generateCodeString() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let part = '';
+      for (let i = 0; i < 4; i++) {
+        part += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return `404-DVAS-${part}`;
+    }
+
+    function renderQrBadge(code) {
+      const size = 15;
+      const cell = 10;
+      const svgSize = size * cell;
+      let seed = 0;
+      for (let i = 0; i < code.length; i++) {
+        seed = (seed * 31 + code.charCodeAt(i)) >>> 0;
+      }
+
+      const isFinder = (r, c) =>
+        (r < 5 && c < 5) ||
+        (r < 5 && c >= size - 5) ||
+        (r >= size - 5 && c < 5);
+
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          let fill = false;
+          if (isFinder(r, c)) {
+            const lr = r >= size - 5 ? r - (size - 5) : r;
+            const lc = c >= size - 5 ? c - (size - 5) : c;
+            fill = lr === 0 || lr === 4 || lc === 0 || lc === 4 || (lr === 2 && lc === 2);
+          } else {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            fill = (seed & 1) === 1;
+          }
+          if (fill) {
+            rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#0f172a"/>`;
+          }
+        }
+      }
+
+      document.getElementById('qrBadgeContainer').innerHTML =
+        `<svg width="${svgSize}" height="${svgSize}" viewBox="0 0 ${svgSize} ${svgSize}" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+    }
+
+    function regenerateAccessBadge() {
+      currentAccessCode = generateCodeString();
+      document.getElementById('accessCodeText').textContent = currentAccessCode;
+      renderQrBadge(currentAccessCode);
+      showToast(`Generated new local badge: ${currentAccessCode}`);
+    }
+
+    function copyAccessCode() {
+      const temp = document.createElement('textarea');
+      temp.value = currentAccessCode;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Access code copied to clipboard.');
+    }
+
+    // ---------- Local Report Download ----------
+    function buildReportData() {
+      return {
+        app: 'When Faith Hurts: The 404 Guardian',
+        studio: document.getElementById('repOperator').value || 'DiverseVisualArtsStudioLLC',
+        version: document.getElementById('repVersion').value || 'v1.0.404-shield',
+        generatedAt: new Date().toISOString(),
+        accessCode: currentAccessCode,
+        latestGameScore: gameState.score,
+        latestGameLevel: gameState.level,
+        hardeningChecklist: {
+          lynisBaseline: document.getElementById('chkLynis').checked,
+          wiresharkOfflineNote: document.getElementById('chkWireshark').checked,
+          zeroTrustUserExport: document.getElementById('chkZeroTrust').checked
+        },
+        transmissionNotice: 'Generated strictly locally in-browser. No external authorities or servers were contacted.'
+      };
+    }
+
+    function downloadReport(format) {
+      try {
+        const data = buildReportData();
+        let content = '';
+        let mime = 'application/json';
+        let ext = 'json';
+
+        if (format === 'json') {
+          content = JSON.stringify(data, null, 2);
+        } else {
+          mime = 'text/plain';
+          ext = 'txt';
+          content = [
+            '========================================',
+            ' WHEN FAITH HURTS: THE 404 GUARDIAN',
+            ' LOCAL SECURITY & BUILD REPORT',
+            '========================================',
+            `Studio:       ${data.studio}`,
+            `Version:      ${data.version}`,
+            `Generated:    ${data.generatedAt}`,
+            `Access Code:  ${data.accessCode}`,
+            `Game Score:   ${data.latestGameScore} (Level ${data.latestGameLevel})`,
+            '',
+            'HARDENING CHECKLIST:',
+            `- Lynis Baseline:       ${data.hardeningChecklist.lynisBaseline ? 'PASS' : 'PENDING'}`,
+            `- Wireshark Offline:    ${data.hardeningChecklist.wiresharkOfflineNote ? 'PASS' : 'PENDING'}`,
+            `- Zero-Trust UI Export: ${data.hardeningChecklist.zeroTrustUserExport ? 'PASS' : 'PENDING'}`,
+            '',
+            data.transmissionNotice
+          ].join('\n');
+        }
+
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `404-guardian-report-${Date.now()}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded local ${ext.toUpperCase()} report.`);
+      } catch (err) {
+        showToast('Could not generate local download.');
+      }
+    }
+
+    // ---------- Playable 404 Action Game Engine ----------
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const keys = {};
+    let animId = null;
+    let pointerActive = false;
+    let pointerTarget = null;
+    let gamepadIndex = null;
+
+    const gameState = {
+      running: false,
+      paused: false,
+      score: 0,
+      level: 1,
+      hp: 100,
+      blastCharge: 100,
+      spawnTimer: 0,
+      width: 800,
+      height: 500,
+      guardian: { x: 400, y: 250, angle: -Math.PI / 2, radius: 18, speed: 6.2 },
+      coreRadius: 34,
+      threats: [],
+      particles: []
+    };
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      canvas.width = Math.floor(rect.width);
+      canvas.height = Math.floor(rect.height);
+      gameState.width = canvas.width;
+      gameState.height = canvas.height;
+      if (!gameState.running) {
+        gameState.guardian.x = canvas.width / 2;
+        gameState.guardian.y = canvas.height / 2 - 70;
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (currentView === 'game') {
+        resizeCanvas();
+        drawGame();
+      }
+    });
+
+    // Keyboard input
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (e.code === 'Space' && currentView === 'game' && gameState.running && !gameState.paused) {
+        e.preventDefault();
+        triggerPowBlast();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+    });
+
+    // Pointer / Touch input
+    function updatePointerPos(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      pointerTarget = { x: clientX - rect.left, y: clientY - rect.top };
+    }
+    canvas.addEventListener('mousedown', (e) => { pointerActive = true; updatePointerPos(e.clientX, e.clientY); });
+    canvas.addEventListener('mousemove', (e) => { if (pointerActive) updatePointerPos(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', () => { pointerActive = false; pointerTarget = null; });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        pointerActive = true;
+        updatePointerPos(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        updatePointerPos(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    window.addEventListener('touchend', () => { pointerActive = false; pointerTarget = null; });
+
+    // Gamepad API
+    window.addEventListener('gamepadconnected', (e) => {
+      gamepadIndex = e.gamepad.index;
+      document.getElementById('hudGamepad').textContent = 'Gamepad Ready';
+      showToast('Controller connected!');
+    });
+    window.addEventListener('gamepaddisconnected', () => {
+      gamepadIndex = null;
+      document.getElementById('hudGamepad').textContent = 'No Gamepad Detected';
+    });
+
+    function startGame() {
+      resizeCanvas();
+      gameState.running = true;
+      gameState.paused = false;
+      gameState.score = 0;
+      gameState.level = 1;
+      gameState.hp = 100;
+      gameState.blastCharge = 100;
+      gameState.threats = [];
+      gameState.particles = [];
+      gameState.spawnTimer = 25;
+      gameState.guardian.x = gameState.width / 2;
+      gameState.guardian.y = gameState.height / 2 - 75;
+      document.getElementById('gameOverlay').classList.add('hidden');
+      document.getElementById('btnPause').textContent = 'Pause';
+      updateHud();
+      if (animId) cancelAnimationFrame(animId);
+      gameLoop();
+    }
+
+    function togglePause() {
+      if (!gameState.running) return;
+      gameState.paused = !gameState.paused;
+      document.getElementById('btnPause').textContent = gameState.paused ? 'Resume' : 'Pause';
+    }
+
+    function triggerPowBlast() {
+      if (!gameState.running || gameState.paused || gameState.blastCharge < 100) return;
+      gameState.blastCharge = 0;
+      const cleared = gameState.threats.length;
+      gameState.threats.forEach(t => spawnBurst(t.x, t.y, '#38bdf8', 10));
+      gameState.threats = [];
+      gameState.score += cleared * 15 + 25;
+      gameState.level = Math.floor(gameState.score / 250) + 1;
+
+      const powEl = document.getElementById('powOverlay');
+      powEl.classList.remove('hidden', 'pow-anim');
+      void powEl.offsetWidth;
+      powEl.classList.add('pow-anim');
+      setTimeout(() => powEl.classList.add('hidden'), 750);
+      updateHud();
+    }
+
+    function spawnBurst(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 1.5 + Math.random() * 3.5;
+        gameState.particles.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          life: 24 + Math.random() * 14,
+          color
+        });
+      }
+    }
+
+    function spawnThreat() {
+      const types = [
+        { label: '404', color: '#f43f5e', speed: 1.5 + gameState.level * 0.22 },
+        { label: 'PHISH', color: '#f59e0b', speed: 1.8 + gameState.level * 0.25 },
+        { label: 'GLITCH', color: '#a855f7', speed: 1.35 + gameState.level * 0.2 }
+      ];
+      const pick = types[Math.floor(Math.random() * types.length)];
+      const edge = Math.floor(Math.random() * 4);
+      let x = 0, y = 0;
+      if (edge === 0) { x = Math.random() * gameState.width; y = -20; }
+      else if (edge === 1) { x = gameState.width + 20; y = Math.random() * gameState.height; }
+      else if (edge === 2) { x = Math.random() * gameState.width; y = gameState.height + 20; }
+      else { x = -20; y = Math.random() * gameState.height; }
+
+      gameState.threats.push({
+        x, y,
+        radius: 17,
+        label: pick.label,
+        color: pick.color,
+        speed: pick.speed
+      });
+    }
+
+    function updateHud() {
+      document.getElementById('hudScore').textContent = gameState.score;
+      document.getElementById('hudLevel').textContent = gameState.level;
+      document.getElementById('hudHpBar').style.width = `${Math.max(0, gameState.hp)}%`;
+      document.getElementById('hudHpText').textContent = Math.max(0, Math.round(gameState.hp));
+      document.getElementById('hudBlastBar').style.width = `${Math.min(100, gameState.blastCharge)}%`;
+      document.getElementById('hudBlastText').textContent = gameState.blastCharge >= 100 ? 'READY' : `${Math.round(gameState.blastCharge)}%`;
+    }
+
+    function updateGame() {
+      const g = gameState.guardian;
+      const cx = gameState.width / 2;
+      const cy = gameState.height / 2;
+
+      // Keyboard movement
+      let dx = 0, dy = 0;
+      if (keys['ArrowLeft'] || keys['KeyA']) dx -= 1;
+      if (keys['ArrowRight'] || keys['KeyD']) dx += 1;
+      if (keys['ArrowUp'] || keys['KeyW']) dy -= 1;
+      if (keys['ArrowDown'] || keys['KeyS']) dy += 1;
+
+      // Gamepad movement + Button A (0) for POW! Blast
+      if (gamepadIndex !== null) {
+        const gp = navigator.getGamepads()[gamepadIndex];
+        if (gp) {
+          if (Math.abs(gp.axes[0]) > 0.18) dx += gp.axes[0];
+          if (Math.abs(gp.axes[1]) > 0.18) dy += gp.axes[1];
+          if (gp.buttons[0] && gp.buttons[0].pressed) triggerPowBlast();
+        }
+      }
+
+      if (dx !== 0 || dy !== 0) {
+        const len = Math.hypot(dx, dy) || 1;
+        g.x += (dx / len) * g.speed;
+        g.y += (dy / len) * g.speed;
+      } else if (pointerActive && pointerTarget) {
+        g.x += (pointerTarget.x - g.x) * 0.22;
+        g.y += (pointerTarget.y - g.y) * 0.22;
+      }
+
+      // Clamp guardian to canvas
+      g.x = Math.max(g.radius, Math.min(gameState.width - g.radius, g.x));
+      g.y = Math.max(g.radius, Math.min(gameState.height - g.radius, g.y));
+
+      // Recharge POW! blast
+      if (gameState.blastCharge < 100) {
+        gameState.blastCharge = Math.min(100, gameState.blastCharge + 0.12);
+      }
+
+      // Spawn threats
+      gameState.spawnTimer--;
+      if (gameState.spawnTimer <= 0) {
+        spawnThreat();
+        gameState.spawnTimer = Math.max(22, 68 - gameState.level * 5);
+      }
+
+      // Move threats & check collisions
+      for (let i = gameState.threats.length - 1; i >= 0; i--) {
+        const t = gameState.threats[i];
+        const ang = Math.atan2(cy - t.y, cx - t.x);
+        t.x += Math.cos(ang) * t.speed;
+        t.y += Math.sin(ang) * t.speed;
+
+        // Intercepted by Guardian
+        const dGuardian = Math.hypot(t.x - g.x, t.y - g.y);
+        if (dGuardian < t.radius + g.radius + 6) {
+          spawnBurst(t.x, t.y, '#38bdf8', 8);
+          gameState.threats.splice(i, 1);
+          gameState.score += 10;
+          gameState.blastCharge = Math.min(100, gameState.blastCharge + 8);
+          gameState.level = Math.floor(gameState.score / 250) + 1;
+          continue;
+        }
+
+        // Hit central lock core
+        const dCore = Math.hypot(t.x - cx, t.y - cy);
+        if (dCore < t.radius + gameState.coreRadius) {
+          spawnBurst(t.x, t.y, '#f43f5e', 12);
+          gameState.threats.splice(i, 1);
+          gameState.hp -= 12;
+          if (gameState.hp <= 0) {
+            gameState.hp = 0;
+            gameState.running = false;
+            document.getElementById('overlaySubtitle').innerHTML =
+              `Core breached! Final Score: <strong class="text-sky-400">${gameState.score}</strong> • Level <strong>${gameState.level}</strong>`;
+            document.getElementById('gameOverlay').classList.remove('hidden');
+          }
+        }
+      }
+
+      // Update particles
+      for (let i = gameState.particles.length - 1; i >= 0; i--) {
+        const p = gameState.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        if (p.life <= 0) gameState.particles.splice(i, 1);
+      }
+
+      updateHud();
+    }
+
+    function drawGame() {
+      const w = gameState.width;
+      const h = gameState.height;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle radar rings
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.lineWidth = 1;
+      [85, 165, 245].forEach(r => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Central Shield & Lock Core
+      ctx.save();
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(cx, cy, gameState.coreRadius, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 11px Orbitron, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('LOCK', cx, cy + 1);
+
+      // Draw Guardian Shield Node
+      const g = gameState.guardian;
+      ctx.save();
+      ctx.shadowColor = '#e2e8f0';
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(g.x, g.y, g.radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#f8fafc';
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw Threats
+      gameState.threats.forEach(t => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = t.color;
+        ctx.stroke();
+
+        ctx.fillStyle = t.color;
+        ctx.font = 'bold 9px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(t.label, t.x, t.y + 0.5);
+        ctx.restore();
+      });
+
+      // Draw Particles
+      gameState.particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life / 35);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    function gameLoop() {
+      if (!gameState.running) {
+        drawGame();
+        return;
+      }
+      if (!gameState.paused) {
+        updateGame();
+      }
+      drawGame();
+      animId = requestAnimationFrame(gameLoop);
+    }
+
+    // Initialize on load
+    window.onload = function () {
+      regenerateAccessBadge();
+      resizeCanvas();
+      drawGame();
+    };
+  </script>
+</body>
+</html>
